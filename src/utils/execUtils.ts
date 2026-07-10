@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import * as os from 'os';
 import * as path from 'path';
 import { compareVersions, fileExists, resolveEnvScriptForShell } from './utils';
+import { quotePathForPwshSource } from './powershellUtils';
 import {
   ZEPHYR_WORKBENCH_PATH_TO_ENV_SCRIPT_SETTING_KEY,
   ZEPHYR_WORKBENCH_SETTING_SECTION_KEY,
@@ -574,7 +575,7 @@ export function getShellSourceCommand(shell: string, script: string): string {
       return `call ${script}`;
     case 'powershell.exe':
     case 'pwsh.exe':
-      return `. ${script}`;
+      return `. ${quotePathForPwshSource(script)}`;
     default:
       return '';
   }

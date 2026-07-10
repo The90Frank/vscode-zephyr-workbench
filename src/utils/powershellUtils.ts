@@ -90,3 +90,18 @@ export async function ensurePowershellExecutionPolicy(): Promise<boolean> {
 export function quotePathForPwshCommand(p: string): string {
   return `\\"${p}\\"`;
 }
+
+/**
+ * Quote a filesystem path for a PowerShell command that is interpreted by the PowerShell
+ * *language* (e.g. dot-sourcing: `. <path>`), as opposed to a CLI argument such as -File.
+ *
+ * Env-sourcing runs both through a string ShellExecution (`powershell.exe -Command <cmd>`,
+ * where the outer shell splits and rejoins the arguments) and through child_process.exec
+ * (`pwsh -c <cmd>`, where <cmd> is passed as a single argument). Double quotes survive only
+ * one of those two round-trips; single quotes survive both, because CommandLineToArgvW never
+ * consumes them and the PowerShell parser treats '...' as a literal string. Use this for any
+ * path that ends up parsed as PowerShell code so paths with spaces work in either style.
+ */
+export function quotePathForPwshSource(p: string): string {
+  return `'${p.replace(/'/g, "''")}'`;
+}
